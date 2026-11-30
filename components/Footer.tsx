@@ -13,8 +13,14 @@ import {
   Facebook,
   Share2,
   ArrowUpRight,
+  MessageCircle,
 } from 'lucide-react';
-import { useCms, formatPhoneHref, formatMailHref } from '@/cms/CmsContext';
+import {
+  useCms,
+  formatPhoneHref,
+  formatWhatsAppHref,
+  formatMailHref,
+} from '@/cms/CmsContext';
 import { AtlasLogo } from './AtlasLogo';
 import { getLocalizedPath } from '@/i18n/routes';
 import { PUBLIC_UI } from '@/i18n/dictionary';
@@ -97,6 +103,17 @@ export function Footer() {
                     className="w-10 h-10 rounded-full bg-white/5 hover:bg-atlas-orange text-white flex items-center justify-center transition-colors border border-white/10"
                   >
                     <Facebook className="w-4 h-4" strokeWidth={1.75} />
+                  </a>
+                )}
+                {settings.phoneDisplay && (
+                  <a
+                    href={formatWhatsAppHref(settings.phoneDisplay)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${settings.phoneDisplay}`}
+                    className="w-10 h-10 rounded-full bg-white/5 hover:bg-[#25D366] text-white flex items-center justify-center transition-colors border border-white/10"
+                  >
+                    <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
                   </a>
                 )}
               </div>
@@ -195,20 +212,36 @@ export function Footer() {
             </h3>
 
             {settings.phoneDisplay && (
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-atlas-orange shrink-0 mt-1" strokeWidth={1.75} />
-                <div>
-                  <p className="text-xs text-neutral-400">
-                    {locale === 'en' ? '24/7 Dispatch & Emergency:' : '24/7 Planning & Spoed:'}
-                  </p>
-                  <a
-                    href={formatPhoneHref(settings.phoneDisplay)}
-                    className="font-bold text-white hover:text-atlas-orange transition-colors"
-                  >
-                    {settings.phoneDisplay}
-                  </a>
+              <>
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-atlas-orange shrink-0 mt-1" strokeWidth={1.75} />
+                  <div>
+                    <p className="text-xs text-neutral-400">
+                      {locale === 'en' ? '24/7 Dispatch & Emergency:' : '24/7 Planning & Spoed:'}
+                    </p>
+                    <a
+                      href={formatPhoneHref(settings.phoneDisplay)}
+                      className="font-bold text-white hover:text-atlas-orange transition-colors"
+                    >
+                      {settings.phoneDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0 mt-1" strokeWidth={1.75} />
+                  <div>
+                    <p className="text-xs text-neutral-400">WhatsApp:</p>
+                    <a
+                      href={formatWhatsAppHref(settings.phoneDisplay)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-white hover:text-[#25D366] transition-colors"
+                    >
+                      {settings.phoneDisplay}
+                    </a>
+                  </div>
+                </div>
+              </>
             )}
 
             {settings.emailGeneral && (

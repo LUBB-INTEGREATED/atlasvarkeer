@@ -80,31 +80,87 @@ export async function loadLocalSnapshot(): Promise<CmsSnapshot> {
             };
           });
 
-          resolve({
-            settings: { ...DEFAULT_CMS_SNAPSHOT.settings, ...(saved.settings || {}) },
-            pages: {
-              ...DEFAULT_CMS_SNAPSHOT.pages,
-              ...(saved.pages || {}),
+          const normalizeLegacySettings = (
+            base: typeof DEFAULT_CMS_SNAPSHOT.settings,
+            incoming?: Partial<typeof DEFAULT_CMS_SNAPSHOT.settings>
+          ) => {
+            const merged = { ...base, ...(incoming || {}) };
+            if (
+              merged.phoneDisplay === '085 - 060 24 70' ||
+              merged.phoneDisplay === '+31 (0)85 - 060 24 70' ||
+              merged.phoneDisplay === '+31 85 060 24 70'
+            ) {
+              merged.phoneDisplay = '+31 6 44507556';
+            }
+            if (merged.kvk === '89140219') {
+              merged.kvk = '42213371';
+            }
+            if (
+              !merged.logoLightUrl ||
+              merged.logoLightUrl === '/assets/aistudio/image_2652d4a1.png'
+            ) {
+              merged.logoLightUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+            }
+            if (!merged.logoDarkUrl) {
+              merged.logoDarkUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+            }
+            if (!merged.faviconUrl || merged.faviconUrl === '/favicon.ico') {
+              merged.faviconUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+            }
+            return merged;
+          };
+
+          const normalizeLegacyPages = (
+            base: typeof DEFAULT_CMS_SNAPSHOT.pages,
+            incoming?: Partial<typeof DEFAULT_CMS_SNAPSHOT.pages>
+          ): typeof DEFAULT_CMS_SNAPSHOT.pages => {
+            const merged: typeof DEFAULT_CMS_SNAPSHOT.pages = {
+              ...base,
+              ...(incoming || {}),
               home: {
-                ...DEFAULT_CMS_SNAPSHOT.pages.home,
-                ...(saved.pages?.home || {}),
+                ...base.home,
+                ...(incoming?.home || {}),
               },
-            },
+            };
+            if (merged.home?.qualitySection?.certificates) {
+              merged.home = {
+                ...merged.home,
+                qualitySection: {
+                  ...merged.home.qualitySection,
+                  certificates: merged.home.qualitySection.certificates.map((c) =>
+                    c.code === 'VCA / VCA**' ? { ...c, code: 'VCA / VCA*' } : c
+                  ),
+                },
+              };
+            }
+            if (merged.quote?.sidebarCertificates) {
+              merged.quote = {
+                ...merged.quote,
+                sidebarCertificates: merged.quote.sidebarCertificates.map((sc) =>
+                  sc.replace('VCA**', 'VCA*')
+                ),
+              };
+            }
+            return merged;
+          };
+
+          resolve({
+            settings: normalizeLegacySettings(
+              DEFAULT_CMS_SNAPSHOT.settings,
+              saved.settings
+            ),
+            pages: normalizeLegacyPages(DEFAULT_CMS_SNAPSHOT.pages, saved.pages),
             projects: nlProjects,
             services: nlServices,
             vacancies: nlVacancies,
-            settingsEn: {
-              ...(DEFAULT_CMS_SNAPSHOT.settingsEn || DEFAULT_CMS_SNAPSHOT.settings),
-              ...(saved.settingsEn || {}),
-            },
-            pagesEn: {
-              ...(DEFAULT_CMS_SNAPSHOT.pagesEn || DEFAULT_CMS_SNAPSHOT.pages),
-              ...(saved.pagesEn || {}),
-              home: {
-                ...(DEFAULT_CMS_SNAPSHOT.pagesEn?.home || DEFAULT_CMS_SNAPSHOT.pages.home),
-                ...(saved.pagesEn?.home || {}),
-              },
-            },
+            settingsEn: normalizeLegacySettings(
+              DEFAULT_CMS_SNAPSHOT.settingsEn || DEFAULT_CMS_SNAPSHOT.settings,
+              saved.settingsEn
+            ),
+            pagesEn: normalizeLegacyPages(
+              DEFAULT_CMS_SNAPSHOT.pagesEn || DEFAULT_CMS_SNAPSHOT.pages,
+              saved.pagesEn
+            ),
             projectsEn: saved.projectsEn || defaultEnProjects,
             servicesEn: saved.servicesEn || defaultEnServices,
             vacanciesEn: saved.vacanciesEn || defaultEnVacancies,

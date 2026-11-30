@@ -24,6 +24,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: DEFAULT_SETTINGS.defaultSeo.title,
   description: DEFAULT_SETTINGS.defaultSeo.description,
+  icons: {
+    icon: '/assets/aistudio/favicon_fbcfb92b.svg',
+    shortcut: '/assets/aistudio/favicon_fbcfb92b.svg',
+    apple: '/assets/aistudio/favicon_fbcfb92b.svg',
+  },
   openGraph: {
     title: DEFAULT_SETTINGS.defaultSeo.title,
     description: DEFAULT_SETTINGS.defaultSeo.description,

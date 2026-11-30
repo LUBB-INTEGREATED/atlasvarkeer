@@ -11,10 +11,10 @@ export const DEFAULT_SETTINGS_EN: SiteSettings = {
   shortName: 'Atlas Holland',
   tagline: 'From traffic plan to on-site execution. Fully managed.',
   foundingYear: '2018',
-  logoLightUrl: '/assets/aistudio/image_2652d4a1.png',
-  logoDarkUrl: '',
-  faviconUrl: '/favicon.ico',
-  phoneDisplay: '+31 (0)85 - 060 24 70',
+  logoLightUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  logoDarkUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  faviconUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  phoneDisplay: '+31 6 44507556',
   emailGeneral: 'info@atlasholland.nl',
   emailCareers: 'werkenbij@atlasholland.nl',
   addressStreet: 'Ambachtsweg 14',
@@ -23,7 +23,7 @@ export const DEFAULT_SETTINGS_EN: SiteSettings = {
     'https://www.google.com/maps/search/?api=1&query=Atlas+Holland+BV+Nederland',
   googleMapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d623755.349013426!2d4.4922854!3d52.1551723!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c609c3db87e4bb%3A0xb3a175ceffbd0a9f!2sNederland!5e0!3m2!1sen!2snl!4v1710000000000!5m2!1sen!2snl',
-  kvk: '89140219',
+  kvk: '42213371',
   btw: 'NL864891402B01',
   socials: {
     instagram: {
@@ -389,7 +389,7 @@ export const DEFAULT_SERVICES_EN: CmsServiceItem[] = [
       {
         question: 'How quickly can you deploy traffic controllers for an urgent job?',
         answer:
-          'Through our 24/7 emergency dispatch desk (+31 85 060 24 70), we can deploy certified traffic controllers across the Netherlands on the same day — and for acute incidents often within 60 to 90 minutes.',
+          'Through our 24/7 emergency dispatch desk (+31 6 44507556), we can deploy certified traffic controllers across the Netherlands on the same day — and for acute incidents often within 60 to 90 minutes.',
       },
       {
         question: 'Can we get a fixed team of traffic controllers for a longer project?',
@@ -1024,7 +1024,7 @@ export const DEFAULT_SERVICES_EN: CmsServiceItem[] = [
       'Upon your call, we immediately mobilize the nearest standby traffic controllers and rapid-response signage vehicle so your repair crews can start working safely without delay.',
     ],
     whatWeDoBullets: [
-      'Direct 24/7 telephone line manned by an experienced dispatch planner (+31 85 060 24 70)',
+      'Direct 24/7 telephone & WhatsApp line manned by an experienced dispatch planner (+31 6 44507556)',
       'Rapid nationwide mobilization of standby certified traffic controllers',
       'Immediate emergency work-zone demarcation with beacons, signs and lighting',
       'Seamless handover to multi-day shift coverage until repair works are completed',
@@ -1047,7 +1047,7 @@ export const DEFAULT_SERVICES_EN: CmsServiceItem[] = [
       {
         question: 'How do we request an immediate emergency deployment at night or on weekends?',
         answer:
-          'Call our 24/7 emergency number +31 (0)85 - 060 24 70 directly. You speak immediately with our on-duty planner who dispatches the nearest standby team.',
+          'Call or WhatsApp our 24/7 emergency number +31 6 44507556 directly. You speak immediately with our on-duty planner who dispatches the nearest standby team.',
       },
     ],
     relatedSlugs: ['traffic-controllers', 'temporary-traffic-measures', 'project-coordination'],
@@ -1438,7 +1438,7 @@ export const DEFAULT_PAGES_EN: PagesContent = {
       certificates: [
         {
           id: 'cert-1',
-          code: 'VCA / VCA**',
+          code: 'VCA / VCA*',
           title: 'Safety, Health & Environment Checklist Contractors',
           description:
             'All our personnel operate according to certified safety procedures for high-risk work environments.',
@@ -2058,7 +2058,7 @@ export const DEFAULT_PAGES_EN: PagesContent = {
     sidebarText:
       'Need certified traffic controllers or an emergency road closure today or tonight? Call our 24/7 central dispatch desk directly.',
     sidebarCertificates: [
-      'VCA / VCA** certified personnel',
+      'VCA / VCA* certified personnel',
       'BRL 9101 / CROW 96a & 96b compliance',
       'Nationally appointed traffic controllers',
       '24/7 nationwide mobilization',
@@ -2071,7 +2071,7 @@ export const DEFAULT_PAGES_EN: PagesContent = {
     seo: {
       title: 'Contact & 24/7 Emergency Dispatch | Atlas Holland B.V.',
       description:
-        'Contact Atlas Holland B.V. in Utrecht. Available 24/7 by phone (+31 85 060 24 70) for urgent traffic controller deployments, quote inquiries and general questions.',
+        'Contact Atlas Holland B.V. in Utrecht. Available 24/7 by phone and WhatsApp (+31 6 44507556) for urgent traffic controller deployments, quote inquiries and general questions.',
     },
     hero: {
       eyebrow: 'DIRECT CONTACT & 24/7 DISPATCH',

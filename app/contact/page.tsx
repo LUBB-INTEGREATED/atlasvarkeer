@@ -10,8 +10,14 @@ import {
   Instagram,
   Linkedin,
   Share2,
+  MessageCircle,
 } from 'lucide-react';
-import { useCms, formatPhoneHref, formatMailHref } from '@/cms/CmsContext';
+import {
+  useCms,
+  formatPhoneHref,
+  formatWhatsAppHref,
+  formatMailHref,
+} from '@/cms/CmsContext';
 import { PageHero } from '@/components/SharedSections';
 import { ContactFormClient } from '@/components/ContactFormClient';
 import { getLocalizedPath } from '@/i18n/routes';
@@ -79,6 +85,39 @@ export default function ContactPage() {
                     </p>
                   </div>
                 </div>
+              )}
+
+              {/* Card 1b: Direct WhatsApp */}
+              {settings.phoneDisplay && (
+                <a
+                  href={formatWhatsAppHref(
+                    settings.phoneDisplay,
+                    locale === 'en'
+                      ? 'Hello Atlas Holland B.V., I would like to inquire about traffic management services.'
+                      : 'Hallo Atlas Holland B.V., ik wil graag contact opnemen over verkeersregelaars of verkeersmaatregelen.'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-emerald-50 hover:bg-emerald-100/80 transition-colors rounded-[20px] p-6 border border-emerald-200 flex items-start gap-4 group"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <MessageCircle className="w-6 h-6" strokeWidth={1.9} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                      WhatsApp · {locale === 'en' ? 'Direct chat' : 'Direct appen'}
+                    </p>
+                    <p className="text-xl font-extrabold text-atlas-black group-hover:text-emerald-800 transition-colors mt-1 flex items-center gap-1.5">
+                      <span>{settings.phoneDisplay}</span>
+                      <ArrowUpRight className="w-4 h-4 text-emerald-700" strokeWidth={2.2} />
+                    </p>
+                    <p className="text-xs text-emerald-900/75 mt-1">
+                      {locale === 'en'
+                        ? 'Send a WhatsApp message directly to our planning desk for quick questions or urgent deployments.'
+                        : 'Stuur direct een WhatsApp-bericht naar onze planning voor snelle vragen of spoedinzet.'}
+                    </p>
+                  </div>
+                </a>
               )}
 
               {/* Card 2: E-mail */}

@@ -115,7 +115,7 @@ function AdminPaginasInner() {
   const searchParams = useSearchParams();
   const initialPageParam = searchParams.get('page') as PageTabKey | null;
 
-  const { pages, updatePages } = useCms();
+  const { pages, updatePages, isLoaded } = useCms();
   const { t, tx, editLocale } = useAdminT();
 
   const pageTabs: { key: PageTabKey; label: string; publicPath: string }[] = [
@@ -176,6 +176,18 @@ function AdminPaginasInner() {
   );
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const [lastSyncedKey, setLastSyncedKey] = useState(`${editLocale}-${isLoaded}`);
+  const currentSyncKey = `${editLocale}-${isLoaded}`;
+  if (lastSyncedKey !== currentSyncKey) {
+    setLastSyncedKey(currentSyncKey);
+    if (!isDirty) {
+      setDraft(JSON.parse(JSON.stringify(pages)));
+    } else if (lastSyncedKey.split('-')[0] !== editLocale) {
+      setDraft(JSON.parse(JSON.stringify(pages)));
+      setIsDirty(false);
+    }
+  }
 
   const markDirty = (updater: (prev: PagesContent) => PagesContent) => {
     setDraft((prev) => updater(prev));
@@ -1936,6 +1948,123 @@ function AdminPaginasInner() {
               ))}
             </div>
           </SectionCard>
+
+          <SectionCard
+            title={tx(
+              '5. Kwaliteit & Certificaten (VCA, BRL 9101, ISO)',
+              '5. Quality & Certifications (VCA, BRL 9101, ISO)'
+            )}
+            subtitle={tx(
+              'Gedeeld met de Homepagina, Over ons en Footer — pas titels, sterren (VCA*) of omschrijvingen direct aan',
+              'Shared across Homepage, About Us and Footer — edit titles, stars (VCA*) or descriptions directly'
+            )}
+            defaultOpen
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {draft.home.qualitySection.certificates.map((cert, idx) => (
+                <div
+                  key={cert.id}
+                  className="bg-atlas-grey/60 rounded-xl p-3.5 border border-neutral-200 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={cert.code}
+                      onChange={(e) =>
+                        markDirty((p) => {
+                          const next = [...p.home.qualitySection.certificates];
+                          next[idx] = { ...next[idx], code: e.target.value };
+                          return {
+                            ...p,
+                            home: {
+                              ...p.home,
+                              qualitySection: {
+                                ...p.home.qualitySection,
+                                certificates: next,
+                              },
+                            },
+                          };
+                        })
+                      }
+                      className="flex-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-extrabold text-atlas-black"
+                    />
+                    <label className="flex items-center gap-1.5 text-xs font-bold cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={cert.visible}
+                        onChange={(e) =>
+                          markDirty((p) => {
+                            const next = [...p.home.qualitySection.certificates];
+                            next[idx] = {
+                              ...next[idx],
+                              visible: e.target.checked,
+                            };
+                            return {
+                              ...p,
+                              home: {
+                                ...p.home,
+                                qualitySection: {
+                                  ...p.home.qualitySection,
+                                  certificates: next,
+                                },
+                              },
+                            };
+                          })
+                        }
+                        className="rounded text-atlas-orange"
+                      />
+                      <span>{t.common.show}</span>
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    value={cert.title}
+                    onChange={(e) =>
+                      markDirty((p) => {
+                        const next = [...p.home.qualitySection.certificates];
+                        next[idx] = { ...next[idx], title: e.target.value };
+                        return {
+                          ...p,
+                          home: {
+                            ...p.home,
+                            qualitySection: {
+                              ...p.home.qualitySection,
+                              certificates: next,
+                            },
+                          },
+                        };
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs text-atlas-orange font-semibold"
+                  />
+                  <textarea
+                    rows={2}
+                    value={cert.description}
+                    onChange={(e) =>
+                      markDirty((p) => {
+                        const next = [...p.home.qualitySection.certificates];
+                        next[idx] = {
+                          ...next[idx],
+                          description: e.target.value,
+                        };
+                        return {
+                          ...p,
+                          home: {
+                            ...p.home,
+                            qualitySection: {
+                              ...p.home.qualitySection,
+                              certificates: next,
+                            },
+                          },
+                        };
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </SectionCard>
         </div>
       )}
 
@@ -2487,6 +2616,29 @@ function AdminPaginasInner() {
                 className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm font-bold"
               />
             </div>
+          </div>
+
+          <div className="pt-4 border-t border-neutral-100 space-y-2">
+            <label className="block text-xs font-bold text-atlas-black">
+              {tx(
+                'Certificaten & garanties in zijpaneel (1 per regel)',
+                'Sidebar certificates & guarantees (1 per line)'
+              )}
+            </label>
+            <textarea
+              rows={4}
+              value={draft.quote.sidebarCertificates.join('\n')}
+              onChange={(e) =>
+                markDirty((p) => ({
+                  ...p,
+                  quote: {
+                    ...p.quote,
+                    sidebarCertificates: e.target.value.split('\n'),
+                  },
+                }))
+              }
+              className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+            />
           </div>
         </SectionCard>
       )}

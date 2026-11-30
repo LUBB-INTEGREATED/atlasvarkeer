@@ -353,7 +353,7 @@ ${entries}
                 type="text"
                 value={form.phoneDisplay}
                 onChange={(e) => updateField('phoneDisplay', e.target.value)}
-                placeholder="085 - 060 44 80"
+                placeholder="+31 6 44507556"
                 className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm font-bold text-atlas-orange"
               />
             </div>

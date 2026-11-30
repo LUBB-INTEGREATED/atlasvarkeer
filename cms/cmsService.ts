@@ -882,17 +882,75 @@ export async function fetchCmsSnapshot(): Promise<CmsSnapshot> {
       siteMap.set(row.key, row.data);
     });
 
-    const settings =
-      (siteMap.get('settings') as SiteSettings) || localSnap.settings;
-    const pages = (siteMap.get('pages') as PagesContent) || localSnap.pages;
-    const settingsEn =
+    const normalizeLegacySettings = (s: SiteSettings): SiteSettings => {
+      const next = { ...s };
+      if (
+        next.phoneDisplay === '085 - 060 24 70' ||
+        next.phoneDisplay === '+31 (0)85 - 060 24 70' ||
+        next.phoneDisplay === '+31 85 060 24 70'
+      ) {
+        next.phoneDisplay = '+31 6 44507556';
+      }
+      if (next.kvk === '89140219') {
+        next.kvk = '42213371';
+      }
+      if (
+        !next.logoLightUrl ||
+        next.logoLightUrl === '/assets/aistudio/image_2652d4a1.png'
+      ) {
+        next.logoLightUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+      }
+      if (!next.logoDarkUrl) {
+        next.logoDarkUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+      }
+      if (!next.faviconUrl || next.faviconUrl === '/favicon.ico') {
+        next.faviconUrl = '/assets/aistudio/favicon_fbcfb92b.svg';
+      }
+      return next;
+    };
+
+    const normalizeLegacyPages = (p: PagesContent): PagesContent => {
+      const next = { ...p };
+      if (next.home?.qualitySection?.certificates) {
+        next.home = {
+          ...next.home,
+          qualitySection: {
+            ...next.home.qualitySection,
+            certificates: next.home.qualitySection.certificates.map((c) =>
+              c.code === 'VCA / VCA**' ? { ...c, code: 'VCA / VCA*' } : c
+            ),
+          },
+        };
+      }
+      if (next.quote?.sidebarCertificates) {
+        next.quote = {
+          ...next.quote,
+          sidebarCertificates: next.quote.sidebarCertificates.map((sc) =>
+            sc.replace('VCA**', 'VCA*')
+          ),
+        };
+      }
+      return next;
+    };
+
+    const settings = normalizeLegacySettings(
+      (siteMap.get('settings') as SiteSettings) || localSnap.settings
+    );
+    const pages = normalizeLegacyPages(
+      (siteMap.get('pages') as PagesContent) || localSnap.pages
+    );
+    const settingsEn = normalizeLegacySettings(
       (siteMap.get('settings_en') as SiteSettings) ||
-      localSnap.settingsEn ||
-      DEFAULT_CMS_SNAPSHOT.settingsEn;
-    const pagesEn =
+        localSnap.settingsEn ||
+        DEFAULT_CMS_SNAPSHOT.settingsEn ||
+        DEFAULT_CMS_SNAPSHOT.settings
+    );
+    const pagesEn = normalizeLegacyPages(
       (siteMap.get('pages_en') as PagesContent) ||
-      localSnap.pagesEn ||
-      DEFAULT_CMS_SNAPSHOT.pagesEn;
+        localSnap.pagesEn ||
+        DEFAULT_CMS_SNAPSHOT.pagesEn ||
+        DEFAULT_CMS_SNAPSHOT.pages
+    );
 
     const projectsEn: ProjectItem[] =
       (siteMap.get('projects_en_backup') as ProjectItem[]) ||

@@ -14,8 +14,9 @@ import {
   Edit3,
   LayoutDashboard,
   Globe,
+  MessageCircle,
 } from 'lucide-react';
-import { useCms, formatPhoneHref } from '@/cms/CmsContext';
+import { useCms, formatPhoneHref, formatWhatsAppHref } from '@/cms/CmsContext';
 import { ServiceGroupKey } from '@/cms/types';
 import { AtlasLogo } from './AtlasLogo';
 import { SeoHead } from './SeoHead';
@@ -582,15 +583,24 @@ export function Header() {
               </Link>
 
               {settings.phoneDisplay && (
-                <a
-                  href={formatPhoneHref(settings.phoneDisplay)}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-atlas-black text-white font-semibold text-base py-3.5 px-6 rounded-full"
-                >
-                  <Phone className="w-4 h-4 text-atlas-orange" strokeWidth={1.75} />
-                  <span>
-                    {locale === 'en' ? '24/7 Emergency:' : 'Spoed 24/7:'} {settings.phoneDisplay}
-                  </span>
-                </a>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a
+                    href={formatPhoneHref(settings.phoneDisplay)}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-atlas-black text-white font-semibold text-sm py-3.5 px-5 rounded-full"
+                  >
+                    <Phone className="w-4 h-4 text-atlas-orange" strokeWidth={1.75} />
+                    <span>{settings.phoneDisplay}</span>
+                  </a>
+                  <a
+                    href={formatWhatsAppHref(settings.phoneDisplay)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm py-3.5 px-5 rounded-full transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" strokeWidth={2} />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
               )}
             </div>
           </div>

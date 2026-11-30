@@ -1003,6 +1003,18 @@ export function formatPhoneHref(phone: string): string {
   return `tel:${cleaned || phone}`;
 }
 
+export function formatWhatsAppHref(phone: string, text?: string): string {
+  let digits = phone.replace(/[^0-9]/g, '');
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  } else if (digits.startsWith('0')) {
+    digits = `31${digits.slice(1)}`;
+  }
+  const base = `https://wa.me/${digits || '31644507556'}`;
+  if (!text) return base;
+  return `${base}?text=${encodeURIComponent(text)}`;
+}
+
 export function formatMailHref(email: string, subject?: string): string {
   if (!subject) return `mailto:${email}`;
   return `mailto:${email}?subject=${encodeURIComponent(subject)}`;

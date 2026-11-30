@@ -6,6 +6,9 @@ import Image from 'next/image';
 import { useCms } from '@/cms/CmsContext';
 import { getLocalizedPath } from '@/i18n/routes';
 
+export const ATLAS_BRAND_LOGO_SVG = '/assets/aistudio/favicon_fbcfb92b.svg';
+const LEGACY_DEFAULT_LOGO_PNG = '/assets/aistudio/image_2652d4a1.png';
+
 interface AtlasLogoProps {
   variant?: 'dark-on-light' | 'light-on-dark' | 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
@@ -24,115 +27,88 @@ export function AtlasLogo({
       ? `${settings.companyName} — Go to homepage`
       : `${settings.companyName} — Naar de startpagina`;
 
-  const heightClasses = {
-    sm: 'h-10',
-    md: 'h-12',
-    lg: 'h-16',
+  const isDarkSurface = variant === 'light-on-dark' || variant === 'dark';
+
+  const customUrl = isDarkSurface ? settings.logoDarkUrl : settings.logoLightUrl;
+  const hasCustomOverride =
+    Boolean(customUrl) &&
+    customUrl !== ATLAS_BRAND_LOGO_SVG &&
+    customUrl !== LEGACY_DEFAULT_LOGO_PNG;
+
+  const sizeConfig = {
+    sm: {
+      iconBox: 'w-9 h-9',
+      iconPx: 36,
+      imgHeight: 'h-9',
+      title: 'text-lg leading-none',
+      sub: 'text-[9px] tracking-[0.26em]',
+      gap: 'gap-2.5',
+    },
+    md: {
+      iconBox: 'w-11 h-11',
+      iconPx: 44,
+      imgHeight: 'h-11',
+      title: 'text-xl leading-none',
+      sub: 'text-[10px] tracking-[0.28em]',
+      gap: 'gap-3',
+    },
+    lg: {
+      iconBox: 'w-14 h-14',
+      iconPx: 56,
+      imgHeight: 'h-14',
+      title: 'text-2xl leading-none',
+      sub: 'text-[11px] tracking-[0.3em]',
+      gap: 'gap-3.5',
+    },
   }[size];
 
-  if (variant === 'light-on-dark' || variant === 'dark') {
-    if (settings.logoDarkUrl) {
-      return (
-        <Link
-          href={homeHref}
-          aria-label={homeAria}
-          className={`inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-atlas-orange shrink-0 ${className}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={settings.logoDarkUrl}
-            alt={settings.companyName}
-            className={`${heightClasses} w-auto object-contain`}
-          />
-        </Link>
-      );
-    }
-
+  if (hasCustomOverride) {
     return (
       <Link
         href={homeHref}
         aria-label={homeAria}
         className={`inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-atlas-orange shrink-0 ${className}`}
       >
-        <svg
-          viewBox="0 0 280 96"
-          className={`${heightClasses} w-auto`}
-          role="img"
-          aria-label={settings.companyName}
-        >
-          <path
-            d="M 22 58 C 12 31, 30 6, 58 6 C 77 6, 93 17, 99 33 C 90 21, 74 15, 58 18 C 36 22, 22 39, 22 58 Z"
-            fill="#FFFFFF"
-          />
-          <path
-            d="M 94 26 C 106 49, 93 79, 65 86 C 45 91, 26 81, 19 65 C 29 76, 46 80, 63 75 C 84 68, 95 47, 94 26 Z"
-            fill="#FF6A00"
-          />
-          <path
-            d="M 53 20 L 66 20 L 84 60 L 71 60 L 67 51 L 51 51 L 47 60 L 35 60 Z M 54 41 L 64 41 L 59 29 Z"
-            fill="#FFFFFF"
-          />
-          <text
-            x="114"
-            y="54"
-            fill="#FFFFFF"
-            fontFamily="var(--font-montserrat), Montserrat, sans-serif"
-            fontWeight="900"
-            fontSize="36"
-            letterSpacing="1"
-          >
-            ATLAS
-          </text>
-          <text
-            x="116"
-            y="78"
-            fill="#FF6A00"
-            fontFamily="var(--font-montserrat), Montserrat, sans-serif"
-            fontWeight="800"
-            fontSize="15.5"
-            letterSpacing="3.8"
-          >
-            HOLLAND B.V.
-          </text>
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={customUrl}
+          alt={settings.companyName}
+          className={`${sizeConfig.imgHeight} w-auto object-contain`}
+        />
       </Link>
     );
   }
-
-  const lightLogoSrc = settings.logoLightUrl || '/assets/aistudio/image_2652d4a1.png';
-  const isDefaultLogo = lightLogoSrc === '/assets/aistudio/image_2652d4a1.png';
 
   return (
     <Link
       href={homeHref}
       aria-label={homeAria}
-      className={`inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-atlas-orange shrink-0 ${className}`}
+      className={`inline-flex items-center ${sizeConfig.gap} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-atlas-orange shrink-0 group ${className}`}
     >
-      <div className={`relative overflow-hidden ${heightClasses} aspect-[1.45/1] bg-white rounded-md`}>
-        {isDefaultLogo ? (
-          <>
-            <Image
-              src="/assets/aistudio/image_2652d4a1.png"
-              alt={`${settings.companyName} Logo`}
-              fill
-              sizes="160px"
-              referrerPolicy="no-referrer"
-              className="object-contain scale-[1.08] origin-center"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 w-4 h-4 bg-white pointer-events-none z-10"
-            />
-          </>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={lightLogoSrc}
-            alt={`${settings.companyName} Logo`}
-            className="w-full h-full object-contain"
-          />
-        )}
-      </div>
+      <span className={`relative ${sizeConfig.iconBox} shrink-0 rounded-xl overflow-hidden shadow-xs`}>
+        <Image
+          src={ATLAS_BRAND_LOGO_SVG}
+          alt={`${settings.companyName} Logo`}
+          width={sizeConfig.iconPx}
+          height={sizeConfig.iconPx}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-contain"
+        />
+      </span>
+      <span className="flex flex-col text-left">
+        <span
+          className={`font-black uppercase tracking-tight ${sizeConfig.title} ${
+            isDarkSurface ? 'text-white' : 'text-[#1E2638]'
+          }`}
+        >
+          ATLAS
+        </span>
+        <span
+          className={`font-extrabold uppercase text-[#F4721E] mt-1 ${sizeConfig.sub}`}
+        >
+          HOLLAND B.V.
+        </span>
+      </span>
     </Link>
   );
 }

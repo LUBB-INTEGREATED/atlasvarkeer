@@ -271,7 +271,7 @@ export const NL_CONTENT = {
       quote: '“Kwaliteit is geen los certificaat, het zit in hoe wij werken.”',
       certificates: [
         {
-          code: '[VCA / VCA**]',
+          code: 'VCA / VCA*',
           title: 'Veiligheid, Gezondheid en Milieu Checklist Aannemers',
           description:
             'Al onze medewerkers werken volgens gecertificeerde veiligheidsprocedures voor risicovolle werkomgevingen.',

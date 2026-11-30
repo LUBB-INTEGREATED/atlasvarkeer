@@ -1,8 +1,8 @@
 export const COMPANY_CONFIG = {
   name: 'Atlas Holland B.V.',
   shortName: 'Atlas Holland',
-  foundingYear: '[YEAR]',
-  phoneDisplay: '[PHONE]',
+  foundingYear: '2018',
+  phoneDisplay: '+31 6 44507556',
   emailGeneral: '[info@DOMAIN]',
   emailCareers: '[werkenbij@DOMAIN]',
   addressStreet: '[STRAAT + NR]',
@@ -10,7 +10,7 @@ export const COMPANY_CONFIG = {
   get fullAddress() {
     return `${this.addressStreet}, ${this.addressPostalCity}`;
   },
-  kvk: '[KVK]',
+  kvk: '42213371',
   btw: '[BTW]',
   socials: {
     instagram: {

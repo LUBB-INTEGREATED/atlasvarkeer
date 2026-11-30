@@ -22,10 +22,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   shortName: 'Atlas Holland',
   tagline: 'Van verkeersplan tot uitvoering. Volledig ontzorgd.',
   foundingYear: '2018',
-  logoLightUrl: '/assets/aistudio/image_2652d4a1.png',
-  logoDarkUrl: '',
-  faviconUrl: '/favicon.ico',
-  phoneDisplay: '085 - 060 24 70',
+  logoLightUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  logoDarkUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  faviconUrl: '/assets/aistudio/favicon_fbcfb92b.svg',
+  phoneDisplay: '+31 6 44507556',
   emailGeneral: 'info@atlasholland.nl',
   emailCareers: 'werkenbij@atlasholland.nl',
   addressStreet: 'ambachtsweg 14',
@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     'https://www.google.com/maps/search/?api=1&query=Atlas+Holland+BV+Nederland',
   googleMapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d623755.349013426!2d4.4922854!3d52.1551723!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c609c3db87e4bb%3A0xb3a175ceffbd0a9f!2sNederland!5e0!3m2!1snl!2snl!4v1710000000000!5m2!1snl!2snl',
-  kvk: '89140219',
+  kvk: '42213371',
   btw: 'NL864891402B01',
   socials: {
     instagram: {
@@ -511,7 +511,7 @@ export const DEFAULT_PAGES: PagesContent = {
       certificates: [
         {
           id: 'cert-1',
-          code: 'VCA / VCA**',
+          code: 'VCA / VCA*',
           title: 'Veiligheid, Gezondheid en Milieu Checklist Aannemers',
           description:
             'Al onze medewerkers werken volgens gecertificeerde veiligheidsprocedures voor risicovolle werkomgevingen.',
@@ -884,7 +884,7 @@ export const DEFAULT_PAGES: PagesContent = {
     sidebarText:
       'Heeft u vandaag of vannacht nog gecertificeerde verkeersregelaars of een spoedafzetting nodig? Bel direct onze 24/7 centrale planning.',
     sidebarCertificates: [
-      'VCA / VCA** gecertificeerd',
+      'VCA / VCA* gecertificeerd',
       'BRL 9101 / BRL 9102 conformiteit',
       'Landelijk aangestelde verkeersregelaars',
       'Volledige CROW 96a/96b werkwijze',
@@ -1063,14 +1063,14 @@ export const DEFAULT_MEDIA: MediaAsset[] = [
   },
   {
     id: 'media-6',
-    url: '/assets/aistudio/image_2652d4a1.png',
-    storagePath: 'seed/atlas_logo.png',
-    filename: 'atlas_holland_logo.png',
+    url: '/assets/aistudio/favicon_fbcfb92b.svg',
+    storagePath: 'seed/atlas_logo.svg',
+    filename: 'atlas_holland_logo.svg',
     alt: 'Atlas Holland B.V. Officiële Logo',
-    mimeType: 'image/png',
-    sizeBytes: 98000,
-    width: 800,
-    height: 550,
+    mimeType: 'image/svg+xml',
+    sizeBytes: 339,
+    width: 48,
+    height: 48,
     createdAt: '2026-11-01T10:00:00Z',
   },
 ];
