@@ -131,7 +131,12 @@ export default function AdminInstellingenPage() {
       delete next[key];
       return next;
     });
-    setSocialInputs((prev) => ({ ...prev, [key]: parsed.handle }));
+    // Only overwrite the input value immediately when extracted from a pasted URL;
+    // otherwise preserve what the user is typing (e.g. "/", "?", "=") until blur.
+    setSocialInputs((prev) => ({
+      ...prev,
+      [key]: parsed.extractedFromUrl ? parsed.handle : rawValue,
+    }));
     setSocialExtracted((prev) => ({
       ...prev,
       [key]: parsed.extractedFromUrl,
@@ -146,6 +151,15 @@ export default function AdminInstellingenPage() {
         label: formatSocialDisplayLabel(key, parsed.handle, currentItem.label),
       },
     });
+  };
+
+  const handleSocialInputBlur = (key: SocialChannelKey) => {
+    if (socialErrors[key]) return;
+    const currentRaw = socialInputs[key] ?? '';
+    const parsed = parseSocialInput(key, currentRaw);
+    if (parsed.valid && parsed.handle !== currentRaw) {
+      setSocialInputs((prev) => ({ ...prev, [key]: parsed.handle }));
+    }
   };
 
   const runDiagnostics = useCallback(async () => {
@@ -666,6 +680,7 @@ ${entries}
                       onChange={(e) =>
                         handleSocialInputChange(key, e.target.value)
                       }
+                      onBlur={() => handleSocialInputBlur(key)}
                       placeholder={meta.placeholder}
                       aria-label={`${meta.name} ${tx('kanaal-ID', 'channel ID')}`}
                       className="w-full min-w-0 px-2.5 py-2 text-xs font-mono text-atlas-black placeholder:text-neutral-400 focus:outline-none bg-white"

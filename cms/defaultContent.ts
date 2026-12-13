@@ -54,7 +54,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     },
     facebook: {
       label: 'Atlas Holland',
-      url: 'https://facebook.com',
+      url: 'https://www.facebook.com/1FunE4j1X6/',
       enabled: true,
     },
   },

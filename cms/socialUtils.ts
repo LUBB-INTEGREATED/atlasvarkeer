@@ -49,10 +49,10 @@ export const SOCIAL_CHANNELS: Record<SocialChannelKey, SocialChannelMeta> = {
     key: 'facebook',
     name: 'Facebook',
     urlPrefixDisplay: 'facebook.com/',
-    placeholder: 'atlasholland',
+    placeholder: '1FunE4j1X6',
     allowedHosts: ['facebook.com', 'fb.com', 'fb.me'],
-    helperNl: 'Vul uw Facebook pagina-ID in of plak een Facebook-link.',
-    helperEn: 'Enter your Facebook page ID or paste a Facebook link.',
+    helperNl: 'Vul uw Facebook pagina-ID of pad in (bijv. 1FunE4j1X6 of share/...) of plak een Facebook-link.',
+    helperEn: 'Enter your Facebook page ID or path (e.g. 1FunE4j1X6 or share/...) or paste a Facebook link.',
   },
 };
 
@@ -177,23 +177,23 @@ function cleanBareHandle(channel: SocialChannelKey, raw: string): string {
   }
 
   if (channel === 'linkedin') {
-    clean = clean.replace(/^\/+|\/+$/g, '').split(/[?#]/)[0] || '';
+    clean = clean.replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/').split(/[?#]/)[0] || '';
     if (/^company\//i.test(clean)) {
-      return clean.replace(/^company\//i, '').split('/')[0] || '';
+      return clean.replace(/^company\//i, '').replace(/^\/+|\/+$/g, '') || '';
     }
     if (/^(in|school|showcase)\//i.test(clean)) {
       const parts = clean.split('/').filter(Boolean);
-      return parts.length >= 2 ? `${parts[0].toLowerCase()}/${parts[1]}` : '';
+      return parts.length >= 2 ? `${parts[0].toLowerCase()}/${parts[1]}` : parts[0].toLowerCase();
     }
-    return clean.split('/')[0] || '';
-  }
-
-  // Facebook
-  clean = clean.replace(/^\/+|\/+$/g, '');
-  if (/^profile\.php\?id=\d+/i.test(clean)) {
     return clean;
   }
-  return clean.split(/[?#]/)[0] || '';
+
+  // Facebook: preserve full relative paths (e.g. 1FunE4j1X6, share/1FunE4j1X6, p/..., people/..., profile.php?id=...)
+  clean = clean.replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
+  if (/^profile\.php\?id=\d+/i.test(clean)) {
+    return clean.split('#')[0];
+  }
+  return clean.split(/[?#]/)[0].replace(/\/+$/g, '') || '';
 }
 
 function extractHandleFromParsedUrl(channel: SocialChannelKey, parsed: URL): string {
@@ -204,7 +204,6 @@ function extractHandleFromParsedUrl(channel: SocialChannelKey, parsed: URL): str
     case 'instagram': {
       if (segments.length === 0) return '';
       const first = segments[0].replace(/^@+/, '');
-      // Skip non-profile root paths if pasted accidentally
       if (['p', 'reel', 'reels', 'stories', 'explore', 'accounts'].includes(first.toLowerCase())) {
         return '';
       }
@@ -238,16 +237,7 @@ function extractHandleFromParsedUrl(channel: SocialChannelKey, parsed: URL): str
         const idParam = parsed.searchParams.get('id');
         return idParam ? `profile.php?id=${idParam}` : '';
       }
-      if (segments[0].toLowerCase() === 'pages' && segments.length >= 3) {
-        return `pages/${segments[1]}/${segments[2]}`;
-      }
-      if (segments[0].toLowerCase() === 'p' && segments[1]) {
-        return `p/${segments[1]}`;
-      }
-      if (['watch', 'marketplace', 'groups', 'events', 'login', 'sharer'].includes(segments[0].toLowerCase())) {
-        return segments[1] ? `${segments[0]}/${segments[1]}` : '';
-      }
-      return segments[0];
+      return segments.join('/');
     }
   }
 }
