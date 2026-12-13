@@ -64,7 +64,6 @@ export const NL_CONTENT = {
     items: [
       { label: 'Home', href: '/' },
       { label: 'Diensten', href: '/diensten', hasMegaMenu: true },
-      { label: 'Opleidingen', href: '/opleidingen' },
       { label: 'Over ons', href: '/over-ons' },
       { label: 'Werken bij', href: '/werken-bij' },
       { label: 'Contact', href: '/contact' },
@@ -1581,7 +1580,6 @@ export const NL_CONTENT = {
     ],
     companyLinks: [
       { label: 'Over ons', href: '/over-ons' },
-      { label: 'Opleidingen', href: '/opleidingen' },
       { label: 'Werken bij', href: '/werken-bij' },
       { label: 'Kwaliteit & certificering', href: '/#kwaliteit' },
       { label: 'Contact', href: '/contact' },

@@ -61,7 +61,7 @@ export function Footer() {
                 {locale === 'en' ? 'Follow' : 'Volg'} {settings.shortName || settings.companyName}
               </p>
               <div className="flex items-center gap-3">
-                {settings.socials.instagram.enabled && (
+                {settings.socials.instagram.enabled && settings.socials.instagram.url && (
                   <a
                     href={settings.socials.instagram.url}
                     target="_blank"
@@ -72,7 +72,7 @@ export function Footer() {
                     <Instagram className="w-4 h-4" strokeWidth={1.75} />
                   </a>
                 )}
-                {settings.socials.linkedin.enabled && (
+                {settings.socials.linkedin.enabled && settings.socials.linkedin.url && (
                   <a
                     href={settings.socials.linkedin.url}
                     target="_blank"
@@ -83,7 +83,7 @@ export function Footer() {
                     <Linkedin className="w-4 h-4" strokeWidth={1.75} />
                   </a>
                 )}
-                {settings.socials.tiktok.enabled && (
+                {settings.socials.tiktok.enabled && settings.socials.tiktok.url && (
                   <a
                     href={settings.socials.tiktok.url}
                     target="_blank"
@@ -94,7 +94,7 @@ export function Footer() {
                     <Share2 className="w-4 h-4" strokeWidth={1.75} />
                   </a>
                 )}
-                {settings.socials.facebook.enabled && (
+                {settings.socials.facebook.enabled && settings.socials.facebook.url && (
                   <a
                     href={settings.socials.facebook.url}
                     target="_blank"
@@ -168,14 +168,6 @@ export function Footer() {
                   className="text-neutral-300 hover:text-atlas-orange transition-colors"
                 >
                   {ui.nav.projects}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={getLocalizedPath('training', locale)}
-                  className="text-neutral-300 hover:text-atlas-orange transition-colors"
-                >
-                  {ui.nav.training}
                 </Link>
               </li>
               <li>

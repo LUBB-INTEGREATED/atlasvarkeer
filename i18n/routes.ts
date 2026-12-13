@@ -6,7 +6,6 @@ export type RouteKey =
   | 'serviceDetail'
   | 'projects'
   | 'projectDetail'
-  | 'training'
   | 'about'
   | 'careers'
   | 'vacancyDetail'
@@ -22,7 +21,6 @@ export const STATIC_ROUTES: Record<RouteKey, { nl: string; en: string }> = {
   serviceDetail: { nl: '/diensten/:slug', en: '/en/services/:slug' },
   projects: { nl: '/projecten', en: '/en/projects' },
   projectDetail: { nl: '/projecten/:slug', en: '/en/projects/:slug' },
-  training: { nl: '/opleidingen', en: '/en/training' },
   about: { nl: '/over-ons', en: '/en/about' },
   careers: { nl: '/werken-bij', en: '/en/careers' },
   vacancyDetail: { nl: '/werken-bij/:slug', en: '/en/careers/:slug' },

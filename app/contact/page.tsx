@@ -143,7 +143,7 @@ export default function ContactPage() {
                     {settings.emailCareers && (
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                          {locale === 'en' ? 'Careers & Training' : 'Vacatures & Opleidingen'}
+                          {locale === 'en' ? 'Careers' : 'Vacatures'}
                         </p>
                         <a
                           href={formatMailHref(settings.emailCareers)}

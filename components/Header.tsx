@@ -99,7 +99,6 @@ export function Header() {
       hasMegaMenu: true,
     },
     { label: ui.nav.projects, href: getLocalizedPath('projects', locale) },
-    { label: ui.nav.training, href: getLocalizedPath('training', locale) },
     { label: ui.nav.about, href: getLocalizedPath('about', locale) },
     { label: ui.nav.careers, href: getLocalizedPath('careers', locale) },
     { label: ui.nav.contact, href: getLocalizedPath('contact', locale) },
@@ -134,8 +133,6 @@ export function Header() {
       return '/admin/paginas?tab=projectsOverview';
     if (pathname.startsWith('/projecten/') || pathname.startsWith('/en/projects/'))
       return '/admin/projecten';
-    if (pathname === '/opleidingen' || pathname === '/en/training')
-      return '/admin/paginas?tab=courses';
     if (pathname === '/over-ons' || pathname === '/en/about')
       return '/admin/paginas?tab=about';
     if (pathname === '/werken-bij' || pathname === '/en/careers')

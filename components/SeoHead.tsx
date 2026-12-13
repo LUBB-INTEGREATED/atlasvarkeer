@@ -84,14 +84,6 @@ export function SeoHead({ title, description, ogImage, noIndex }: SeoHeadProps) 
       };
     }
 
-    if (clean === '/opleidingen' || clean === '/en/training') {
-      return {
-        title: title || pages.courses.seo.title,
-        description: description || pages.courses.seo.description,
-        ogImage: ogImage || pages.courses.hero.image.url,
-      };
-    }
-
     if (clean === '/over-ons' || clean === '/en/about') {
       return {
         title: title || pages.about.seo.title,

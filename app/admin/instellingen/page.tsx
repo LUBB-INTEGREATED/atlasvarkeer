@@ -11,6 +11,13 @@ import {
   CheckCircle2,
   RefreshCw,
   Copy,
+  Instagram,
+  Linkedin,
+  Facebook,
+  Share2,
+  ExternalLink,
+  Sparkles,
+  AlertCircle,
 } from 'lucide-react';
 import { useCms } from '@/cms/CmsContext';
 import { useAdminT } from '@/cms/adminTranslations';
@@ -18,6 +25,14 @@ import {
   testSupabaseConnection,
   SupabaseDiagnosticResult,
 } from '@/cms/cmsService';
+import {
+  SOCIAL_CHANNELS,
+  SOCIAL_CHANNEL_ORDER,
+  SocialChannelKey,
+  extractSocialHandle,
+  parseSocialInput,
+  formatSocialDisplayLabel,
+} from '@/cms/socialUtils';
 import { SiteSettings } from '@/cms/types';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { ImageField } from '@/components/admin/ImageField';
@@ -32,6 +47,7 @@ grant all on public.site_content, public.projects, public.services, public.vacan
 export default function AdminInstellingenPage() {
   const {
     settings,
+    isLoaded,
     snapshot,
     updateSettings,
     syncToSupabase,
@@ -56,12 +72,81 @@ export default function AdminInstellingenPage() {
   const [diagLoading, setDiagLoading] = useState(false);
   const [syncingSupabase, setSyncingSupabase] = useState(false);
 
+  const buildInitialSocialHandles = (
+    socials: SiteSettings['socials']
+  ): Record<SocialChannelKey, string> => ({
+    instagram: extractSocialHandle('instagram', socials.instagram?.url || ''),
+    linkedin: extractSocialHandle('linkedin', socials.linkedin?.url || ''),
+    tiktok: extractSocialHandle('tiktok', socials.tiktok?.url || ''),
+    facebook: extractSocialHandle('facebook', socials.facebook?.url || ''),
+  });
+
+  const [socialInputs, setSocialInputs] = useState<
+    Record<SocialChannelKey, string>
+  >(() => buildInitialSocialHandles(settings.socials));
+  const [socialErrors, setSocialErrors] = useState<
+    Partial<Record<SocialChannelKey, string>>
+  >({});
+  const [socialExtracted, setSocialExtracted] = useState<
+    Partial<Record<SocialChannelKey, boolean>>
+  >({});
+
   const [lastEditLocale, setLastEditLocale] = useState(editLocale);
+  const [hydratedFromCms, setHydratedFromCms] = useState(isLoaded);
+
   if (lastEditLocale !== editLocale) {
     setLastEditLocale(editLocale);
     setForm(JSON.parse(JSON.stringify(settings)));
+    setSocialInputs(buildInitialSocialHandles(settings.socials));
+    setSocialErrors({});
+    setSocialExtracted({});
     setIsDirty(false);
+  } else if (isLoaded && !hydratedFromCms) {
+    setHydratedFromCms(true);
+    if (!isDirty) {
+      setForm(JSON.parse(JSON.stringify(settings)));
+      setSocialInputs(buildInitialSocialHandles(settings.socials));
+      setSocialErrors({});
+      setSocialExtracted({});
+    }
   }
+
+  const handleSocialInputChange = (key: SocialChannelKey, rawValue: string) => {
+    const parsed = parseSocialInput(key, rawValue);
+
+    if (!parsed.valid) {
+      // Keep what they typed so they can see/fix it, show platform mismatch error, do not corrupt saved URL
+      setSocialInputs((prev) => ({ ...prev, [key]: rawValue }));
+      setSocialErrors((prev) => ({
+        ...prev,
+        [key]: tx(parsed.errorNl || '', parsed.errorEn || ''),
+      }));
+      setSocialExtracted((prev) => ({ ...prev, [key]: false }));
+      return;
+    }
+
+    setSocialErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setSocialInputs((prev) => ({ ...prev, [key]: parsed.handle }));
+    setSocialExtracted((prev) => ({
+      ...prev,
+      [key]: parsed.extractedFromUrl,
+    }));
+
+    const currentItem = form.socials[key];
+    updateField('socials', {
+      ...form.socials,
+      [key]: {
+        ...currentItem,
+        url: parsed.url,
+        label: formatSocialDisplayLabel(key, parsed.handle, currentItem.label),
+      },
+    });
+  };
 
   const runDiagnostics = useCallback(async () => {
     setDiagLoading(true);
@@ -99,6 +184,11 @@ export default function AdminInstellingenPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const firstSocialError = Object.values(socialErrors).find(Boolean);
+    if (firstSocialError) {
+      showToast(firstSocialError, 'error');
+      return;
+    }
     setIsSaving(true);
     await updateSettings(form);
     setIsDirty(false);
@@ -132,7 +222,6 @@ export default function AdminInstellingenPage() {
       { nl: '/', en: '/en', prio: '1.0' },
       { nl: '/diensten', en: '/en/services', prio: '0.9' },
       { nl: '/projecten', en: '/en/projects', prio: '0.9' },
-      { nl: '/opleidingen', en: '/en/training', prio: '0.8' },
       { nl: '/over-ons', en: '/en/about', prio: '0.8' },
       { nl: '/werken-bij', en: '/en/careers', prio: '0.8' },
       { nl: '/offerte-aanvragen', en: '/en/request-quote', prio: '0.9' },
@@ -229,7 +318,13 @@ ${entries}
         'error'
       );
     } else {
-      setForm(JSON.parse(text).settings);
+      const importedSettings: SiteSettings = JSON.parse(text).settings;
+      setForm(importedSettings);
+      if (importedSettings?.socials) {
+        setSocialInputs(buildInitialSocialHandles(importedSettings.socials));
+        setSocialErrors({});
+        setSocialExtracted({});
+      }
     }
   };
 
@@ -253,6 +348,9 @@ ${entries}
                 type="button"
                 onClick={() => {
                   setForm(JSON.parse(JSON.stringify(settings)));
+                  setSocialInputs(buildInitialSocialHandles(settings.socials));
+                  setSocialErrors({});
+                  setSocialExtracted({});
                   setIsDirty(false);
                 }}
                 className="inline-flex items-center gap-1.5 bg-white border border-neutral-300 text-neutral-700 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl cursor-pointer"
@@ -468,25 +566,75 @@ ${entries}
 
         {/* 3. Social Media Channels */}
         <div className="bg-white rounded-2xl border border-neutral-200 p-6 space-y-4">
-          <h2 className="text-lg font-extrabold text-atlas-black border-b border-neutral-100 pb-3">
-            {s.sec3Title}
-          </h2>
+          <div className="border-b border-neutral-100 pb-3">
+            <h2 className="text-lg font-extrabold text-atlas-black">
+              {s.sec3Title}
+            </h2>
+            <p className="text-xs text-neutral-500 mt-1">
+              {tx(
+                'Vul per kanaal alleen de gebruikersnaam of het kanaal-ID in. Plakt u een volledige link van dit kanaal? Dan halen wij het ID er automatisch uit.',
+                'Enter only the username or channel ID for each platform. If you paste a full link for that channel, we will automatically extract the ID.'
+              )}
+            </p>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {(
-              ['instagram', 'linkedin', 'tiktok', 'facebook'] as const
-            ).map((key) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {SOCIAL_CHANNEL_ORDER.map((key) => {
+              const meta = SOCIAL_CHANNELS[key];
               const item = form.socials[key];
+              const inputVal = socialInputs[key] ?? '';
+              const errorMsg = socialErrors[key];
+              const wasExtracted = Boolean(socialExtracted[key]);
+              const isLinkedInCustomPath =
+                key === 'linkedin' &&
+                /^(in|school|showcase)\//i.test(inputVal);
+              const displayPrefix = isLinkedInCustomPath
+                ? 'linkedin.com/'
+                : meta.urlPrefixDisplay;
+
+              const renderChannelIcon = () => {
+                switch (key) {
+                  case 'instagram':
+                    return <Instagram className="w-4 h-4" strokeWidth={2} />;
+                  case 'linkedin':
+                    return <Linkedin className="w-4 h-4" strokeWidth={2} />;
+                  case 'tiktok':
+                    return <Share2 className="w-4 h-4" strokeWidth={2} />;
+                  case 'facebook':
+                    return <Facebook className="w-4 h-4" strokeWidth={2} />;
+                }
+              };
+
               return (
                 <div
                   key={key}
-                  className="bg-atlas-grey/50 rounded-xl p-4 border border-neutral-200 space-y-2"
+                  className={`rounded-xl p-4 border transition-colors space-y-3 ${
+                    errorMsg
+                      ? 'bg-red-50/40 border-red-300'
+                      : 'bg-atlas-grey/50 border-neutral-200'
+                  }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-atlas-black capitalize">
-                      {item.label}
-                    </span>
-                    <label className="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          item.enabled
+                            ? 'bg-atlas-black text-white'
+                            : 'bg-neutral-200 text-neutral-500'
+                        }`}
+                      >
+                        {renderChannelIcon()}
+                      </span>
+                      <div>
+                        <span className="block text-sm font-extrabold text-atlas-black leading-tight">
+                          {meta.name}
+                        </span>
+                        <span className="block text-[11px] text-neutral-500 leading-tight mt-0.5">
+                          {tx('Kanaal-ID / gebruikersnaam', 'Channel ID / username')}
+                        </span>
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={item.enabled}
@@ -501,18 +649,57 @@ ${entries}
                       <span>{t.common.active}</span>
                     </label>
                   </div>
-                  <input
-                    type="url"
-                    value={item.url}
-                    onChange={(e) =>
-                      updateField('socials', {
-                        ...form.socials,
-                        [key]: { ...item, url: e.target.value },
-                      })
-                    }
-                    placeholder={`https://${key}.com/...`}
-                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-mono"
-                  />
+
+                  <div
+                    className={`flex items-stretch rounded-lg border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-atlas-orange/25 ${
+                      errorMsg
+                        ? 'border-red-400 focus-within:border-red-500'
+                        : 'border-neutral-300 focus-within:border-atlas-orange'
+                    }`}
+                  >
+                    <span className="inline-flex items-center px-2.5 bg-neutral-100 border-r border-neutral-200 text-[11px] font-mono text-neutral-600 select-none shrink-0">
+                      {displayPrefix}
+                    </span>
+                    <input
+                      type="text"
+                      value={inputVal}
+                      onChange={(e) =>
+                        handleSocialInputChange(key, e.target.value)
+                      }
+                      placeholder={meta.placeholder}
+                      aria-label={`${meta.name} ${tx('kanaal-ID', 'channel ID')}`}
+                      className="w-full min-w-0 px-2.5 py-2 text-xs font-mono text-atlas-black placeholder:text-neutral-400 focus:outline-none bg-white"
+                    />
+                  </div>
+
+                  {errorMsg ? (
+                    <p className="text-[11px] font-semibold text-red-600 flex items-start gap-1.5 leading-snug">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>{errorMsg}</span>
+                    </p>
+                  ) : item.url && inputVal ? (
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-neutral-600 hover:text-atlas-orange font-mono truncate transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{item.url}</span>
+                      </a>
+                      {wasExtracted && (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-bold shrink-0">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{tx('ID geëxtraheerd', 'ID extracted')}</span>
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-neutral-500">
+                      {tx(meta.helperNl, meta.helperEn)}
+                    </p>
+                  )}
                 </div>
               );
             })}

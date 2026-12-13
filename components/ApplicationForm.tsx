@@ -33,7 +33,16 @@ export function ApplicationForm({ defaultVacancyTitle }: ApplicationFormProps) {
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -108,38 +117,84 @@ export function ApplicationForm({ defaultVacancyTitle }: ApplicationFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || isSubmitting) return;
 
-    const payload = {
-      vacature:
-        defaultVacancyTitle ||
-        (locale === 'en'
-          ? 'General application Careers at Atlas'
-          : 'Algemene sollicitatie Werken bij Atlas'),
-      woonplaats: woonplaats.trim(),
-      ervaringAlsVerkeersregelaar: ervaring,
-      beschikbaarheid,
-      rijbewijs,
-      motivatie: motivatie.trim() || undefined,
-      cvBestand: cvFile
-        ? {
+    setIsSubmitting(true);
+    try {
+      let cvAttachment:
+        | {
+            name: string;
+            sizeBytes: number;
+            type: string;
+            url?: string;
+            dataUrl?: string;
+          }
+        | undefined;
+
+      if (cvFile) {
+        let uploadedUrl = '';
+        try {
+          const fd = new FormData();
+          fd.append('file', cvFile);
+          const res = await fetch('/api/submissions/upload', {
+            method: 'POST',
+            body: fd,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.uploaded && data?.url) {
+              uploadedUrl = data.url;
+            }
+          }
+        } catch {
+          // Fall back to embedded dataUrl below
+        }
+
+        if (uploadedUrl) {
+          cvAttachment = {
             name: cvFile.name,
             sizeBytes: cvFile.size,
-            type: cvFile.type,
-          }
-        : undefined,
-      privacyAccepted,
-    };
+            type: cvFile.type || 'application/octet-stream',
+            url: uploadedUrl,
+          };
+        } else {
+          const dataUrl = await readFileAsDataUrl(cvFile);
+          cvAttachment = {
+            name: cvFile.name,
+            sizeBytes: cvFile.size,
+            type: cvFile.type || 'application/octet-stream',
+            dataUrl,
+          };
+        }
+      }
 
-    await submitPublicForm({
-      type: 'application',
-      name: naam.trim(),
-      email: email.trim(),
-      phone: telefoon.trim(),
-      payload,
-    });
+      const payload = {
+        vacature:
+          defaultVacancyTitle ||
+          (locale === 'en'
+            ? 'General application Careers at Atlas'
+            : 'Algemene sollicitatie Werken bij Atlas'),
+        woonplaats: woonplaats.trim(),
+        ervaringAlsVerkeersregelaar: ervaring,
+        beschikbaarheid,
+        rijbewijs,
+        motivatie: motivatie.trim() || undefined,
+        cvBestand: cvAttachment,
+        privacyAccepted,
+      };
 
-    setSubmitted(true);
+      await submitPublicForm({
+        type: 'application',
+        name: naam.trim(),
+        email: email.trim(),
+        phone: telefoon.trim(),
+        payload,
+      });
+
+      setSubmitted(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -520,10 +575,17 @@ export function ApplicationForm({ defaultVacancyTitle }: ApplicationFormProps) {
 
       <button
         type="submit"
-        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-atlas-orange hover:bg-atlas-orange-dark text-white font-bold text-base px-8 py-4 rounded-full transition-colors shadow-md cursor-pointer"
+        disabled={isSubmitting}
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-atlas-orange hover:bg-atlas-orange-dark disabled:opacity-60 text-white font-bold text-base px-8 py-4 rounded-full transition-colors shadow-md cursor-pointer"
       >
         <span>
-          {locale === 'en' ? 'Submit application' : 'Verstuur sollicitatie'}
+          {isSubmitting
+            ? locale === 'en'
+              ? 'Submitting...'
+              : 'Bezig met verzenden...'
+            : locale === 'en'
+            ? 'Submit application'
+            : 'Verstuur sollicitatie'}
         </span>
         <ArrowUpRight className="w-5 h-5" strokeWidth={2} />
       </button>
